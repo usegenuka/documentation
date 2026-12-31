@@ -21,66 +21,25 @@ Instead of continuously polling the API, Genuka will automatically send an HTTP 
 
 ## Example webhook payload
 
-When an order is created, Genuka may send a payload similar to this:
+When an order is created, an app receives a payload like this one:
 
 ```json
 {
   "event": "order.created",
-  "data": {
-    "id": "ord_12345",
+  "entity": {
+    "id": "01j...",
+    "company_id": "01h...",
     "amount": 15000,
-    "currency": "XAF",
-    "status": "pending",
-    "customer": {
-      "name": "Alice Example",
-      "email": "alice@example.com",
-      "phone": "+237600000000"
-    },
-    "reference": "order_test_001",
-    "created_at": "2025-08-20T12:34:56Z"
-  }
+    "currency": "XAF"
+  },
+  "signature": "..."
 }
 ```
+
+`entity` holds the object the event is about.
 
 ## Securing Your Webhooks
 
-To ensure the payload really comes from Genuka:
+Check the signature before you read the event: without it, anyone can post a fake event to your URL. [Verify Webhooks](/getting-started/webhook-verify) explains the signature and has a complete handler for Next.js, PHP and Python.
 
-Always check the request headers for a signature key (to be provided in the Genuka dashboard).
-
-Validate the event type (event field) before processing.
-
-Ensure your endpoint uses HTTPS for secure communication.
-
-## Example Webhook Handler (Nextjs)
-
-```typescript
-// app/api/webhook/route.ts
-import { NextRequest, NextResponse } from "next/server";
-
-export async function POST(req: NextRequest) {
-  try {
-    const body = await req.json();
-
-    switch (body.event) {
-      case "order.created":
-        console.log("✅ New order received:", body.data);
-        break;
-      case "order.completed":
-        console.log("🎉 Order completed:", body.data);
-        break;
-      default:
-        console.log("⚠️ Unhandled event:", body.event);
-    }
-
-    // Always acknowledge reception
-    return NextResponse.json({ received: true }, { status: 200 });
-  } catch (error) {
-    console.error("❌ Error handling webhook:", error);
-    return NextResponse.json(
-      { error: "Invalid payload" },
-      { status: 400 }
-    );
-  }
-}
-```
+Your endpoint must use HTTPS.
