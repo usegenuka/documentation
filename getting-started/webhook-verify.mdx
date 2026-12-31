@@ -6,84 +6,169 @@ description: "How to validate the authenticity of webhook events sent by Genuka.
 
 # Verify Webhooks
 
-When Genuka sends webhook events to your application, it is important to verify that the request is genuine and has not been tampered with.  
-We achieve this by signing each webhook request with a secret key associated with your application.
+Anyone who finds your webhook URL can post to it. Check the signature of every request, and refuse the ones Genuka did not sign.
+
+Genuka sends two kinds of webhooks, and they are not signed the same way:
+
+| Webhook | Sent to | Signature header | Secret |
+| ------- | ------- | ---------------- | ------ |
+| **App webhook** | The webhook URL of an app, for each company that installed it | `X-Genuka-Signature: t=<timestamp>,v1=<signature>` | The app's **client secret** |
+| **Company webhook** | A URL that a company added in its own settings | `Signature: <signature>` | The **secret of that webhook** |
+
+<Warning>
+  Keep these secrets on your server. Never put them in browser code or in a variable that starts with `NEXT_PUBLIC_`.
+</Warning>
 
 ---
 
-## Signature Header
+## App webhooks
 
-Every webhook request from Genuka includes a special header:
-
-### X-Genuka-Signature
-
-
-This header contains a hash signature generated with your **Webhook Secret** (provided when you create your application in the Genuka Developer Dashboard).
-
----
-
-## Verification Process
-
-1. Retrieve the raw request body exactly as received.  
-2. Compute a HMAC SHA256 hash using your Webhook Secret.  
-3. Compare your computed hash with the value in the `X-Genuka-Signature` header.  
-   - If they match → the request is authentic.  
-   - If not → discard the request.
-
----
-
-## Example in Node.js (Next.js App Router)
-
-```ts
-// app/api/webhook/route.ts
-import { NextRequest, NextResponse } from "next/server";
-import crypto from "crypto";
-
-const WEBHOOK_SECRET = process.env.GENUKA_WEBHOOK_SECRET!;
-
-function verifySignature(rawBody: string, signature: string): boolean {
-  const computed = crypto
-    .createHmac("sha256", WEBHOOK_SECRET)
-    .update(rawBody, "utf8")
-    .digest("hex");
-
-  return crypto.timingSafeEqual(
-    Buffer.from(computed),
-    Buffer.from(signature)
-  );
-}
-
-export async function POST(req: NextRequest) {
-  const signature = req.headers.get("x-genuka-signature");
-  const rawBody = await req.text(); // must read as text for exact raw body
-
-  if (!signature || !verifySignature(rawBody, signature)) {
-    return NextResponse.json(
-      { error: "Invalid signature" },
-      { status: 401 }
-    );
-  }
-
-  const event = JSON.parse(rawBody);
-
-  switch (event.event) {
-    case "order.created":
-      console.log("✅ New order received:", event.data);
-      break;
-    case "order.completed":
-      console.log("🎉 Order completed:", event.data);
-      break;
-    default:
-      console.log("⚠️ Unhandled event:", event.event);
-  }
-
-  return NextResponse.json({ received: true }, { status: 200 });
+```json
+{
+  "event": "order.created",
+  "entity": { "id": "01j...", "company_id": "01h..." },
+  "signature": "..."
 }
 ```
 
+1. Read the raw request body, before any JSON parsing.
+2. Read `t` and `v1` from the `X-Genuka-Signature` header.
+3. Refuse the request when `t` is more than 5 minutes old.
+4. Compute the HMAC SHA256, in hexadecimal, of `t`, a dot and the raw body, with your client secret.
+5. Compare it with `v1` in constant time.
 
-| Error                | Cause                           | Solution                                                       |
-| -------------------- | ------------------------------- | -------------------------------------------------------------- |
-| `401 Unauthorized`   | Signature invalid or missing    | Ensure you are using the correct Webhook Secret                |
-| `400 Bad Request`    | Malformed payload               | Check that your endpoint reads the raw request body properly   |
-| Request not received | Server offline or URL incorrect | Verify your deployment and webhook URL in the Genuka dashboard |
+<CodeGroup>
+
+```typescript Next.js
+// app/api/webhook/route.ts
+import { createHmac, timingSafeEqual } from "node:crypto";
+import { NextRequest, NextResponse } from "next/server";
+
+const MAX_AGE_SECONDS = 300;
+
+function isFromGenuka(rawBody: string, header: string | null): boolean {
+  const secret = process.env.GENUKA_CLIENT_SECRET;
+  const match = /^t=(\d+),v1=([0-9a-f]{64})$/.exec(header ?? "");
+  if (!secret || !match) return false;
+
+  const [, timestamp, signature] = match;
+  if (Math.abs(Date.now() / 1000 - Number(timestamp)) > MAX_AGE_SECONDS) return false;
+
+  const expected = createHmac("sha256", secret).update(`${timestamp}.${rawBody}`).digest();
+  return timingSafeEqual(expected, Buffer.from(signature, "hex"));
+}
+
+export async function POST(req: NextRequest) {
+  const rawBody = await req.text();
+
+  if (!isFromGenuka(rawBody, req.headers.get("x-genuka-signature"))) {
+    return NextResponse.json({ error: "Invalid signature" }, { status: 401 });
+  }
+
+  const { event, entity } = JSON.parse(rawBody);
+
+  switch (event) {
+    case "order.created":
+      // entity.id, entity.company_id...
+      break;
+  }
+
+  return NextResponse.json({ received: true });
+}
+```
+
+```php PHP
+<?php
+
+const MAX_AGE_SECONDS = 300;
+
+function isFromGenuka(string $rawBody, string $header, string $clientSecret): bool
+{
+    if ($clientSecret === '' || ! preg_match('/^t=(\d+),v1=([0-9a-f]{64})$/D', $header, $match)) {
+        return false;
+    }
+
+    [, $timestamp, $signature] = $match;
+    if (abs(time() - (int) $timestamp) > MAX_AGE_SECONDS) {
+        return false;
+    }
+
+    return hash_equals(hash_hmac('sha256', $timestamp.'.'.$rawBody, $clientSecret), $signature);
+}
+
+$rawBody = file_get_contents('php://input');
+
+if (! isFromGenuka($rawBody, $_SERVER['HTTP_X_GENUKA_SIGNATURE'] ?? '', getenv('GENUKA_CLIENT_SECRET') ?: '')) {
+    http_response_code(401);
+    exit;
+}
+
+$webhook = json_decode($rawBody, true);
+```
+
+```python Python
+import hashlib
+import hmac
+import re
+import time
+
+MAX_AGE_SECONDS = 300
+
+
+def is_from_genuka(raw_body: bytes, header: str, client_secret: str) -> bool:
+    match = re.fullmatch(r"t=(\d+),v1=([0-9a-f]{64})", header or "")
+    if not client_secret or not match:
+        return False
+
+    timestamp, signature = match.groups()
+    if abs(time.time() - int(timestamp)) > MAX_AGE_SECONDS:
+        return False
+
+    signed = timestamp.encode() + b"." + raw_body
+    expected = hmac.new(client_secret.encode(), signed, hashlib.sha256).hexdigest()
+    return hmac.compare_digest(expected, signature)
+```
+
+</CodeGroup>
+
+### Retries
+
+Answer with a `2xx` status. Otherwise Genuka sends the webhook again, with a growing delay. `X-Genuka-Event-Id` stays the same for every attempt: store it to handle an event only once.
+
+---
+
+## Company webhooks
+
+```json
+{
+  "event": "order.created",
+  "company_id": "01h...",
+  "data": { "id": "01j..." },
+  "timestamp": "2026-12-31T12:00:00.000000Z"
+}
+```
+
+The `Signature` header is the HMAC SHA256, in hexadecimal, of the raw body, with the secret of that webhook:
+
+```typescript
+import { createHmac, timingSafeEqual } from "node:crypto";
+
+function isFromGenuka(rawBody: string, signature: string | null): boolean {
+  const secret = process.env.GENUKA_WEBHOOK_SECRET;
+  if (!secret || !/^[0-9a-f]{64}$/.test(signature ?? "")) return false;
+
+  const expected = createHmac("sha256", secret).update(rawBody).digest();
+  return timingSafeEqual(expected, Buffer.from(signature!, "hex"));
+}
+```
+
+---
+
+## Common problems
+
+| Problem | Cause | Solution |
+| ------- | ----- | -------- |
+| Every signature is refused | The body was parsed, then encoded again | Compute the signature on the raw body |
+| Every signature is refused | Wrong secret | App webhook: client secret. Company webhook: secret of that webhook |
+| Signatures refused since a key change | The client secret was regenerated | Update `GENUKA_CLIENT_SECRET` on your server |
+| Request not received | Server offline or wrong URL | Check your deployment and the webhook URL in Genuka |
