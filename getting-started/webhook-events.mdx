@@ -1,0 +1,213 @@
+---
+title: "Webhook events"
+sidebarTitle: "Webhook events"
+description: "Every event Genuka sends to an app, the permission it needs and what it contains."
+---
+
+Genuka sends one `POST` request to the webhook URL of your app each time something changes in a company that installed it. This page lists the events an **app** receives. To check that a request comes from Genuka, see [Verify Webhooks](/getting-started/webhook-verify).
+
+## Which events you receive
+
+There is nothing to subscribe to. An app receives every event covered by the permissions the company granted. With `orders.view`, you receive the `order.*` and `order_product.*` events. The full permission of the same family, such as `orders.*`, works too.
+
+Ignore the events you do not use and answer them with a `200`.
+
+## Events
+
+An event is named `object.action`.
+
+### Sales
+
+| Object | Events | Permission |
+| ------ | ------ | ---------- |
+| `order` | `order.created`, `order.updated`, `order.deleted`, `order.restored` | `orders.view` |
+| `order_product`<br />A line of an order | `order_product.created`, `order_product.updated` | `orders.view` |
+| `product_return` | `product_return.created`, `product_return.updated`, `product_return.deleted`, `product_return.restored` | `returns.view` |
+| `delivery` | `delivery.created`, `delivery.updated`, `delivery.deleted`, `delivery.restored` | `deliveries.view` |
+| `discount` | `discount.created`, `discount.updated`, `discount.deleted`, `discount.restored` | `discounts.view` |
+
+### Customers
+
+| Object | Events | Permission |
+| ------ | ------ | ---------- |
+| `customer` | `customer.created`, `customer.updated`, `customer.deleted`, `customer.restored` | `customers.view` |
+
+### Invoices and payments
+
+| Object | Events | Permission |
+| ------ | ------ | ---------- |
+| `invoice` | `invoice.created`, `invoice.updated`, `invoice.deleted`, `invoice.restored` | `invoices.view` |
+| `credit_note` | `credit_note.created`, `credit_note.updated`, `credit_note.deleted`, `credit_note.restored` | `credit_notes.view` |
+| `payment` | `payment.created`, `payment.updated`, `payment.deleted`, `payment.restored` | `payments.view` |
+| `tax` | `tax.created`, `tax.updated`, `tax.deleted`, `tax.restored` | `taxes.view` |
+| `bill`<br />A supplier bill | `bill.created`, `bill.updated`, `bill.deleted`, `bill.restored` | `expenses.view` |
+| `bill_reception`<br />Goods received for a supplier bill | `bill_reception.created`, `bill_reception.updated`, `bill_reception.deleted`, `bill_reception.restored` | `expenses.view` |
+| `treasury_movement` | `treasury_movement.created`, `treasury_movement.updated`, `treasury_movement.deleted`, `treasury_movement.restored` | `treasury_accounts.view` |
+| `cash_register_session` | `cash_register_session.created`, `cash_register_session.updated`, `cash_register_session.closed`, `cash_register_session.deleted` | `cash_registers.view` |
+
+### Catalog
+
+| Object | Events | Permission |
+| ------ | ------ | ---------- |
+| `product` | `product.created`, `product.updated`, `product.deleted`, `product.restored` | `products.view` |
+| `product_variant` | `product_variant.created`, `product_variant.updated`, `product_variant.deleted`, `product_variant.restored` | `products.view` |
+| `service` | `service.created`, `service.updated`, `service.deleted`, `service.restored` | `products.view` |
+| `tag` | `tag.created`, `tag.updated` | `tags.view` |
+
+### Stock
+
+| Object | Events | Permission |
+| ------ | ------ | ---------- |
+| `stock` | `stock.created`, `stock.updated`, `stock.deleted`, `stock.restored` | `stocks.view` |
+| `stock_warehouse`<br />The quantity of a stock in one warehouse | `stock_warehouse.created`, `stock_warehouse.updated` | `stocks.view` |
+| `stock_history`<br />One stock movement | `stock_history.created` | `stocks.view` |
+| `transfer` | `transfer.created`, `transfer.updated` | `stocks.view` |
+| `warehouse` | `warehouse.created`, `warehouse.updated`, `warehouse.deleted`, `warehouse.restored` | `warehouses.view` |
+| `supplier` | `supplier.created`, `supplier.updated`, `supplier.deleted`, `supplier.restored` | `suppliers.view` |
+
+### Shop
+
+| Object | Events | Permission |
+| ------ | ------ | ---------- |
+| `shop` | `shop.created`, `shop.updated`, `shop.deleted`, `shop.restored` | `shops.view` |
+| `pickup_location` | `pickup_location.created`, `pickup_location.updated`, `pickup_location.deleted`, `pickup_location.restored` | `pickup_locations.view` |
+| `shipping_fee` | `shipping_fee.created`, `shipping_fee.updated`, `shipping_fee.deleted`, `shipping_fee.restored` | `shipping_fees.view` |
+| `user`<br />A member of the company | `user.created` | `users.view` |
+
+### Messages
+
+| Object | Events | Permission |
+| ------ | ------ | ---------- |
+| `inbox_conversation` | `inbox_conversation.created`, `inbox_conversation.updated` | `inbox.view` |
+| `inbox_message` | `inbox_message.created`, `inbox_message.updated`, `inbox_message.deleted` | `inbox.view` |
+| `campaign_template`<br />`marketing.templates.view` also works | `campaign_template.created`, `campaign_template.updated`, `campaign_template.deleted` | `whatsapp.templates.view` |
+
+### Your app
+
+| Event | When | Permission |
+| ----- | ---- | ---------- |
+| `app.uninstalled` | A company removed your app | None |
+
+`app.uninstalled` has a different signature. See [Uninstall](#uninstall).
+
+<Note>
+  An order and its lines arrive together: read the lines from `order.created` instead of waiting for `order_product` events.
+</Note>
+
+## Content of a request
+
+```json
+{
+  "event": "order.created",
+  "entity": {
+    "id": "01j...",
+    "company_id": "01h...",
+    "amount": 15000,
+    "currency": "XAF",
+    "taxes": [],
+    "lines": [
+      {
+        "id": "01j...",
+        "product_id": "01j...",
+        "variant_id": "01j...",
+        "quantity": 1,
+        "price": 15000,
+        "taxes": [],
+        "discounts": []
+      }
+    ]
+  },
+  "signature": "..."
+}
+```
+
+The example is shortened. `entity` is the object as it is when Genuka prepares the request, so two changes made close together can carry the same content.
+
+Some objects come with more details:
+
+| Object | Added to `entity` |
+| ------ | ----------------- |
+| `order` | `taxes`, `lines` |
+| `product_return` | `lines`, `credit_notes` |
+| `credit_note` | `lines` |
+| `bill` | `lines` |
+
+## Headers
+
+| Header | Content |
+| ------ | ------- |
+| `X-Genuka-Signature` | `t=<timestamp>,v1=<signature>` |
+| `X-Genuka-Event` | The event, such as `order.updated` |
+| `X-Genuka-Event-Id` | The ID of the event, the same on every attempt |
+| `X-Genuka-Delivery-Id` | The ID of this delivery to your app |
+| `X-Genuka-Sequence` | The number of this delivery for this installation. It starts at 1 and grows by one |
+| `X-Genuka-Occurred-At` | The time of the change, in UTC |
+| `X-Genuka-Attempt` | `1` for the first attempt, then `2`, `3`... |
+| `X-Genuka-Company-Id` | The company the event belongs to |
+| `X-Genuka-Company-Timezone` | The time zone of the company, such as `Africa/Douala` |
+| `X-Genuka-Api-Version` | `2023-11` |
+
+## Retries and order
+
+Answer with a `2xx` status within 30 seconds. If the work takes longer, save the event, answer, then process it.
+
+Otherwise Genuka tries again after 1 minute, 5 minutes, 15 minutes, 1 hour, 3 hours, 6 hours, then every 12 hours, for 72 hours.
+
+- **Duplicates:** store `X-Genuka-Event-Id` and skip an event you already processed.
+- **Order:** events can arrive out of order. Sort them by `X-Genuka-Sequence`.
+- **Missing events:** a gap in `X-Genuka-Sequence` means that an event has not arrived yet.
+
+## Read missed events
+
+If your server was down, read the events back with the access token of the installation. Genuka keeps them for 30 days.
+
+```bash
+curl "https://api.genuka.com/2023-11/admin/apps/events?after=41&limit=100" \
+  -H "Authorization: Bearer ACCESS_TOKEN" \
+  -H "X-Company: COMPANY_ID" \
+  -H "Accept: application/json"
+```
+
+| Parameter | Default | Meaning |
+| --------- | ------- | ------- |
+| `after` | `0` | Return the events whose sequence is greater than this number |
+| `limit` | `100` | Number of events, 500 at most |
+| `status` | | `pending`, `delivered` or `failed` |
+
+Each item of `data` has the `sequence`, the `event`, its `status` and the original request in `body`. While `has_more` is `true`, call again with `after` set to `next_after`.
+
+## Uninstall
+
+`app.uninstalled` tells you that a company removed your app. Stop your jobs for that company and delete its access token.
+
+```json
+{
+  "event": "app.uninstalled",
+  "entity": { "id": "01k...", "name": "My app" },
+  "company_id": "01h...",
+  "company_name": "My shop",
+  "uninstalled_at": "2027-01-02T12:00:00+00:00",
+  "signature": "..."
+}
+```
+
+This event differs from the others:
+
+- `entity` is your app, and `company_id` is next to it.
+- It is sent once, with no retry, and the endpoint above does not return it.
+- It has no `X-Genuka-*` header. Its `signature` is the HMAC SHA256, in hexadecimal, of the raw body without the `signature` field, with your client secret.
+
+```typescript
+import { createHmac, timingSafeEqual } from "node:crypto";
+
+function isUninstallFromGenuka(rawBody: string): boolean {
+  const secret = process.env.GENUKA_CLIENT_SECRET;
+  const match = /^(.*),"signature":"([0-9a-f]{64})"\}$/s.exec(rawBody);
+  if (!secret || !match) return false;
+
+  const expected = createHmac("sha256", secret).update(`${match[1]}}`).digest();
+  return timingSafeEqual(expected, Buffer.from(match[2], "hex"));
+}
+```
+
+Accept this signature for `app.uninstalled` only. Every other event must have a valid `X-Genuka-Signature`.

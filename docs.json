@@ -27,11 +27,13 @@
             "pages": [
               "index",
               "getting-started/quickstart",
+              "getting-started/developer-journey",
               "getting-started/authentication",
               "getting-started/hmac-verification",
               "getting-started/api-response",
               "getting-started/webhook",
               "getting-started/webhook-verify",
+              "getting-started/webhook-events",
               "getting-started/test-app"
             ]
           },

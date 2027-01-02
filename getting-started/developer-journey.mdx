@@ -1,0 +1,75 @@
+---
+title: "From sign-up to your first withdrawal"
+sidebarTitle: "Developer journey"
+description: "Create your developer account, test your app on staging, submit it for review and withdraw what it earns."
+---
+
+Everything here happens on the [developer platform](https://platform.genuka.com).
+
+<Steps>
+  <Step title="Create your account">
+    [Sign up](https://platform.genuka.com/en/register), then confirm your email address. Genuka sends you a 6-digit code, valid for 30 minutes. Until you enter it, your apps, your reviews and your wallet stay closed.
+
+    If the code does not arrive, check your spam folder, then ask for a new one on the same screen. Developers who signed up before this check enter a code once too.
+  </Step>
+  <Step title="Create your app">
+    Open [Applications](https://platform.genuka.com/en/apps) and create your app. You need a logo, a description, a price, your URLs and the permissions your app asks for.
+
+    Ask only for the permissions you use: merchants see them when they install your app, and they decide which [webhook events](/getting-started/webhook-events) you receive.
+  </Step>
+  <Step title="Test on staging">
+    Your app is created on staging and in production, with different keys. On staging it is published at once, so you can install it without a review. In production it starts as a draft.
+
+    Switch the platform to **Staging** to copy the staging keys, then follow [App testing](/getting-started/test-app).
+  </Step>
+  <Step title="Submit it for review">
+    Switch back to **Production**, open your app, choose **Change status**, then submit it for review. Your app becomes `Pending`.
+  </Step>
+  <Step title="Read the answer">
+    The answer of the Genuka team is in **Reviews**. If your app needs changes, fix it and submit it again. If it is accepted, it is published on the App Store and merchants can install it.
+  </Step>
+  <Step title="Withdraw your earnings">
+    See [Withdrawals](#withdrawals).
+  </Step>
+</Steps>
+
+## Staging and production
+
+| | Staging | Production |
+| --- | --- | --- |
+| API | `https://api-staging.genuka.com` | `https://api.genuka.com` |
+| Dashboard | `https://staging.genuka.com` | `https://genuka.com` |
+| Keys | Staging client ID and secret | Production client ID and secret |
+| New app | Published at once | Draft, then review |
+
+<Warning>
+  The Staging / Production switch changes what you see. Creating an app, editing it or changing its status applies to both.
+</Warning>
+
+## Status of an app
+
+| Status | Meaning |
+| ------ | ------- |
+| `Draft` | Only you can see it |
+| `Pending` | Waiting for the Genuka team |
+| `Rejected` | Needs changes. Fix it, then submit it again |
+| `Published` | On the App Store |
+| `Archived` | Removed from the App Store by you |
+
+## Change a published app
+
+New permissions, and a new callback, redirect or webhook URL, wait for a review. The current values stay in service until the Genuka team accepts the new ones, and your app page shows what is waiting.
+
+Your other changes apply at once.
+
+## Withdrawals
+
+**Wallet** shows your balance and its movements. A paid subscription is added to your balance when the period the merchant paid for ends.
+
+To withdraw, enter the amount, the name of the recipient and a mobile money number with its country code.
+
+- You cannot ask for more than your balance.
+- You can have one pending request at a time.
+- The amount leaves your balance when Genuka approves the request.
+
+A request is `Pending`, `Approved` or `Rejected`.
