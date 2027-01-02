@@ -15,7 +15,7 @@ In the following, we will present both methods.
 >
 > This step ensures the request **truly comes from Genuka** and prevents malicious third-party access.
 >
-> 👉 [Learn how to verify the HMAC →](/hmac-verification)
+> 👉 [Learn how to verify the HMAC →](/getting-started/hmac-verification)
 
 ---
 ## Using API Key authentication
@@ -33,7 +33,7 @@ However, **API Key authentication is reserved exclusively for Genuka clients** w
 ### Example request
 
 ```bash
-curl -X GET "https://preprod-api.genuka.com/2023-11/orders" \
+curl -X GET "https://api.genuka.com/2023-11/admin/orders" \
   -H "Content-Type: application/json" \
   -H "X-API-Key: YOUR_API_KEY" \
   -H "X-Company: YOUR_COMPANY_ID" \
@@ -67,7 +67,7 @@ This method is used for applications installed by a company via the Genuka platf
       redirect_uri: process.env.GENUKA_REDIRECT_URI,
     });
 
-    const tokenResponse = await fetch("https://api.genuka.com/oauth/2023-11/token", {
+    const tokenResponse = await fetch("https://api.genuka.com/oauth/token", {
       method: "POST",
       headers: { "Content-Type": "application/x-www-form-urlencoded" },
       body: params,
@@ -76,8 +76,12 @@ This method is used for applications installed by a company via the Genuka platf
     const { access_token } = await tokenResponse.json();
 
     // Use access_token to get orders
-    const ordersResponse = await fetch("https://api.genuka.com/orders", {
-      headers: { Authorization: `Bearer ${access_token}` },
+    const ordersResponse = await fetch("https://api.genuka.com/2023-11/admin/orders", {
+      headers: {
+        Accept: "application/json",
+        Authorization: `Bearer ${access_token}`,
+        "X-Company": "COMPANY_ID_FROM_CALLBACK",
+      },
     });
 
     const orders = await ordersResponse.json();
@@ -95,47 +99,16 @@ This method is used for applications installed by a company via the Genuka platf
     const orders = await genuka.orders.list({ isAdmin: true });
     console.log(orders);
     ```
-  
 
-  
-    ```javascript React
-    import { useEffect } from "react";
+</CodeGroup>
 
-    function OrdersComponent() {
-      const access_token = "ACCESS_TOKEN_FROM_TOKEN_EXCHANGE";
-
-      useEffect(() => {
-        async function fetchOrders() {
-          const res = await fetch("https://api.genuka.com/orders", {
-            headers: { Authorization: `Bearer ${access_token}` },
-          });
-          const orders = await res.json();
-          console.log(orders);
-        }
-        fetchOrders();
-      }, []);
-
-      return <div>Check console for orders</div>;
-    }
-    ```
-  
-
-</CodeGroup> 
-
-
+<Warning>
+  Run this code on your server. An access token or a client secret in browser code can be read by anyone.
+</Warning>
 
 ## Common Authentication Errors
 
-If authentication fails, Genuka returns clear error messages:
-
-| Error Scenario            | HTTP Code | Message                                             | Likely Cause                                  |
-|----------------------------|-----------|-----------------------------------------------------|-----------------------------------------------|
-| Missing API Key            | 401       | `"code": 401, "message": "API key is missing"`      | Authorization header not provided             |
-| Invalid or Revoked Key     | 401       | `"code": 401, "message": "Invalid API key"`         | Wrong or expired API key                      |
-| Unauthorized Live Access   | 403       | `"code": 403, "message": "Sandbox key not allowed for live operation"` | Using sandbox key for production request |
-
-
-
-
-
-
+| HTTP code | Likely cause |
+| --------- | ------------ |
+| `401` with `"Unauthenticated."` | The API key or the access token is missing, wrong or revoked |
+| `403` | The app does not have the permission this request needs |

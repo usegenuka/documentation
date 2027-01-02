@@ -12,6 +12,9 @@
     "source": "https://platform.genuka.com/fonts/clashdisplay/ClashDisplay-Variable.woff2",
     "format": "woff2"
   },
+  "redirects": [
+    { "source": "/quickstart", "destination": "/getting-started/quickstart" }
+  ],
   "favicon": "/favicon.ico",
   "navigation": {
     "global": {
@@ -219,15 +222,6 @@
             "pages": [
               "api-reference/storefront/integration-commerce"
             ]}
-        ]
-      },
-      {
-        "tab": "Store front",
-        "groups": [
-          {
-            "group": "Overview",
-            "pages": []
-          }
         ]
       },
       {

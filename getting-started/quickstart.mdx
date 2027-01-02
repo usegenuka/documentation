@@ -53,7 +53,7 @@ When creating the application, you will be asked for some additional information
 | terms_of_service_url | Link to your Terms of Service. | "https://app.com/terms" |
 | privacy_policy_url | Link to your Privacy Policy. | "https://app.com/privacy" |
 | medias | List of screenshots, images, or logos representing the application. | `["https://cdn.app.com/screen1.png"]` |
-| scopes | Permissions the app requires to access Genuka data. | `["orders.read", "products.write"]` |
+| scopes | Permissions the app requires to access Genuka data. | `["orders.view", "products.update"]` |
 | plans | Pricing plans available for the application. | `{ }` |
 | version | Current version of the application. | "1.0.0" |
 
@@ -104,7 +104,7 @@ When creating the application, you will be asked for some additional information
     genuka.setCompanyId(YOUR_COMPANY_ID);
     genuka.setToken(YOUR_ACCES_TOKEN);
     
-    const orders = genuka.orders.list({ isAdmin: true }),
+    const orders = await genuka.orders.list({ isAdmin: true });
     console.log({orders})
     ```
 
@@ -135,7 +135,7 @@ When creating the application, you will be asked for some additional information
     After testing your app, submit it for review so the Genuka team can verify its compliance and functionality.\
     Our review process ensures that every app meets our **security, performance, and integration standards**.\
     If any issues are found, you'll receive a detailed notification explaining what needs to be fixed before approval.\
-    👉 [Submit Your App](/getting-started/submit-app)
+    👉 [Submit Your App](/getting-started/developer-journey)
   </Step>
   <Step title="Go Live 🚀">
     Once your app is tested and stable, submit it from the developer platform:
