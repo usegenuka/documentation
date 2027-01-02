@@ -18,7 +18,7 @@ Follow this step-by-step guide to create your developer account, register your f
 
 When you create your application on Genuka, it has two modes (production and staging)
 
-1. Staging mode is for testing, and any changes you make to the dashboard while it's still in staging will have no effect on the production version. Keep this in mind before going live.
+1. Staging mode is for testing, and its shops and its data are separate from production. Creating or editing an app on the developer platform applies to both modes.
 2. Production mode represents a much more significant phase in your application's lifecycle on the Genuka Store. When you move to production, you must submit your application for review, and our developers will perform the necessary checks and then publish your application if all steps are satisfactory.
 
 <Info>
@@ -53,7 +53,7 @@ When creating the application, you will be asked for some additional information
 | terms_of_service_url | Link to your Terms of Service. | "https://app.com/terms" |
 | privacy_policy_url | Link to your Privacy Policy. | "https://app.com/privacy" |
 | medias | List of screenshots, images, or logos representing the application. | `["https://cdn.app.com/screen1.png"]` |
-| scopes | Permissions the app requires to access Genuka data. | `["orders.read", "products.write"]` |
+| scopes | Permissions the app requires to access Genuka data. | `["orders.view", "products.update"]` |
 | plans | Pricing plans available for the application. | `{ }` |
 | version | Current version of the application. | "1.0.0" |
 
@@ -104,7 +104,7 @@ When creating the application, you will be asked for some additional information
     genuka.setCompanyId(YOUR_COMPANY_ID);
     genuka.setToken(YOUR_ACCES_TOKEN);
     
-    const orders = genuka.orders.list({ isAdmin: true }),
+    const orders = await genuka.orders.list({ isAdmin: true });
     console.log({orders})
     ```
 
@@ -135,14 +135,16 @@ When creating the application, you will be asked for some additional information
     After testing your app, submit it for review so the Genuka team can verify its compliance and functionality.\
     Our review process ensures that every app meets our **security, performance, and integration standards**.\
     If any issues are found, you'll receive a detailed notification explaining what needs to be fixed before approval.\
-    👉 [Submit Your App](/getting-started/submit-app)
+    👉 [Submit Your App](/getting-started/developer-journey)
   </Step>
   <Step title="Go Live 🚀">
-    Once your app is tested and stable, switch to **production mode** from your dashboard:
+    Once your app is tested and stable, submit it from the developer platform:
 
     1. Deploy your application on your server.
-    2. Open your app in the Genuka dashboard.
-    3. Click the **"Production mode"** button.
+    2. Switch the platform to **Production** and open your app.
+    3. Choose **Change status**, then submit it for review.
+
+    [Developer journey](/getting-started/developer-journey) describes each step, up to your first withdrawal.
 
     ✅ Your application will then enter an evaluation phase.\
     If the evaluation is positive (approved), it becomes immediately available on the **Genuka Store** for clients to install and use.

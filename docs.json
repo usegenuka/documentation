@@ -7,6 +7,14 @@
     "light": "#FD982E",
     "dark": "#FD982E"
   },
+  "fonts": {
+    "family": "Clash Display",
+    "source": "https://platform.genuka.com/fonts/clashdisplay/ClashDisplay-Variable.woff2",
+    "format": "woff2"
+  },
+  "redirects": [
+    { "source": "/quickstart", "destination": "/getting-started/quickstart" }
+  ],
   "favicon": "/favicon.ico",
   "navigation": {
     "global": {
@@ -27,11 +35,13 @@
             "pages": [
               "index",
               "getting-started/quickstart",
+              "getting-started/developer-journey",
               "getting-started/authentication",
               "getting-started/hmac-verification",
               "getting-started/api-response",
               "getting-started/webhook",
               "getting-started/webhook-verify",
+              "getting-started/webhook-events",
               "getting-started/test-app"
             ]
           },
@@ -212,15 +222,6 @@
             "pages": [
               "api-reference/storefront/integration-commerce"
             ]}
-        ]
-      },
-      {
-        "tab": "Store front",
-        "groups": [
-          {
-            "group": "Overview",
-            "pages": []
-          }
         ]
       },
       {

@@ -1,0 +1,27 @@
+/* Same font settings as platform.genuka.com. The range gives real bold weights. */
+@font-face {
+  font-family: "Clash Display";
+  src: url("https://platform.genuka.com/fonts/clashdisplay/ClashDisplay-Variable.woff2") format("woff2");
+  font-weight: 200 700;
+  font-display: swap;
+}
+
+body {
+  word-spacing: 0.06em;
+}
+
+.mdx-content {
+  font-weight: 500;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-weight: 600 !important;
+}
+
+code,
+pre {
+  word-spacing: normal;
+}

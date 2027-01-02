@@ -131,6 +131,10 @@ def is_from_genuka(raw_body: bytes, header: str, client_secret: str) -> bool:
 
 </CodeGroup>
 
+<Note>
+  `app.uninstalled` has no `X-Genuka-Signature` header. See [how to check it](/getting-started/webhook-events#uninstall).
+</Note>
+
 ### Retries
 
 Answer with a `2xx` status. Otherwise Genuka sends the webhook again, with a growing delay. `X-Genuka-Event-Id` stays the same for every attempt: store it to handle an event only once.
