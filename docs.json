@@ -7,6 +7,11 @@
     "light": "#FD982E",
     "dark": "#FD982E"
   },
+  "fonts": {
+    "family": "Clash Display",
+    "source": "https://platform.genuka.com/fonts/clashdisplay/ClashDisplay-Variable.woff2",
+    "format": "woff2"
+  },
   "favicon": "/favicon.ico",
   "navigation": {
     "global": {
